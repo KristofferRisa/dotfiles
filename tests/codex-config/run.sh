@@ -95,6 +95,26 @@ printf '[profiles.x]\nstatus_line = ["model-name"]\n' >"$WORK/other/config.toml"
 run_in "$WORK/other" >/dev/null
 check "other table: [tui] still added" "$(tui_table "$WORK/other/config.toml" | grep -c '^status_line = ')" "1"
 
+# A header inside a multiline string must stay data. TOML also permits
+# whitespace in headers and quoted keys.
+mkdir -p "$WORK/quoted"
+cat >"$WORK/quoted/config.toml" <<'EOF'
+notes = """
+[tui]
+"""
+[ tui ] # chosen in /statusline
+'status_line' = ["model-name"]
+EOF
+run_in "$WORK/quoted" >/dev/null
+check "quoted: setting kept" "$(grep -c 'model-name' "$WORK/quoted/config.toml")" "1"
+check "quoted: no duplicate default" "$(grep -c '^status_line =' "$WORK/quoted/config.toml")" "0"
+check "quoted: title under real header" "$(sed -n '/^\[ tui \]/,$p' "$WORK/quoted/config.toml" | grep -c '^terminal_title')" "1"
+
+mkdir -p "$WORK/linked"
+ln -s "$WORK/quoted/config.toml" "$WORK/linked/config.toml"
+run_in "$WORK/linked" >/dev/null
+check "symlink preserved" "$([[ -L "$WORK/linked/config.toml" ]] && echo yes)" "yes"
+
 # Dry run writes nothing.
 mkdir -p "$WORK/dry"
 out="$(DRY_RUN=1 run_in "$WORK/dry")"

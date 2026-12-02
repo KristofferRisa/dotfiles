@@ -26,7 +26,7 @@ Both commands clone this repo to `~/dotfiles` and run `install.sh`. The script:
 
 1. Installs what the configs need. On macOS: Homebrew (if missing), Stow, jq, lazygit, tmux, neovim, and [sky](https://github.com/KristofferRisa/sky-cli) (weather for the status line). On Linux: `git`, `stow`, `zsh`, and `tmux` with apt, pacman, or dnf.
 2. Installs Oh My Zsh and Powerlevel10k when they are not already there.
-3. Links `.config` into `~/.config`, `.claude` into `~/.claude`, and `.grok` into `~/.grok`. Anything already in the way is moved to `~/.dotfiles-backup/<timestamp>/`. Nothing is deleted.
+3. Links `.config` into `~/.config`, `.claude` into `~/.claude`, `.grok` into `~/.grok`, and `.agy` into `~/.gemini/antigravity-cli` (merging only `statusLine` into `~/.gemini/antigravity-cli/settings.json` when unset). Anything already in the way is moved to `~/.dotfiles-backup/<timestamp>/`. Nothing is deleted.
 4. Merges the Codex CLI status line (`.codex/tui.toml`) into `~/.codex/config.toml` when Codex is installed. That file is not linked: Codex keeps trusted project paths in it.
 5. Adds `export ZDOTDIR="$HOME/.config/zsh"` to `~/.zshenv`, so zsh reads its config from this repo, and links `~/.zshrc` to the same file for tools that read `~/.zshrc` directly (Claude Code's shell, nvm and rustup installers). An existing `~/.zshrc` is backed up first.
 
@@ -69,7 +69,15 @@ Same as `git pull && ./install.sh`, or re-run the one-liner, which does both.
 └── statusline/    # Grok Build status line (bash + jq): project, cost, Synapse
 .codex/
 └── tui.toml       # Codex CLI status line and terminal title, merged by install.sh
+
+.agy/
+├── statusline.sh  # Antigravity CLI status line (bash + jq)
+└── statusline/    # Catppuccin Mocha panel: weather, project, context, quota, cost, Synapse
+bin/
+└── tmp-cache-cleanup  # Linux: daily cron that deletes stale build caches in /tmp
 ```
+
+On Linux the installer links `bin/tmp-cache-cleanup` into `~/.local/bin` and adds it to your crontab (04:15 daily). It deletes your own top-level `/tmp` folders whose names look like a cache or build target (Go, Cargo, npm, uv, Playwright) and that have not changed in 3 days, and never Claude Code's `claude-*` folders. On Linux, `/tmp` sits on the system disk and is only emptied on reboot. `DRY_RUN=1 tmp-cache-cleanup` lists what it would delete, `DAYS=7` changes the age, and `~/.cache/tmp-cache-cleanup.log` records each run.
 
 The first `nvim` launch installs every plugin. Give it a minute.
 
@@ -181,9 +189,25 @@ It replaces `@owloops/claude-powerline`, which priced models it didn't know by f
 
 Codex's status line shows only its own items; it cannot run a script like the Claude Code and Grok ones. `.codex/tui.toml` picks the closest set: project, branch, model and reasoning, context used, the 5-hour and weekly limits, and tokens used. The installer adds those keys under `[tui]` in `~/.codex/config.toml` and leaves keys you already have there, including a status line chosen with `/statusline`.
 
+The config merge uses Python 3.11+ or Python 3 with `tomli`. The installer skips this step for symlinked configs and reports when a config needs a manual edit.
+
 The SYNAPSE and IMPACT rows come from `cx`, which starts Codex with `synapse context --harness codex --watch 5` in a pane below it. That needs tmux and synapse; otherwise `cx` is plain `codex`. Arguments go through: `cx resume --last`.
 
 The Synapse session hooks are not part of this repo. `synapse context install --only codex` writes them to `~/.codex/hooks.json`, and Codex asks you to trust them once (`/hooks`).
+
+## Antigravity CLI (`agy`) status line
+
+`.agy/` provides the same Catppuccin Mocha panel for `agy` (weather from `sky`, project/git, model + effort, context gauge, quota pace bars, estimated cost/output/cache/subagents/tasks/artifacts, and optional `SYNAPSE`/`AGENTS`/`IMPACT` rows when `synapse` is installed).
+
+`install.sh` links `.agy/` into `~/.gemini/antigravity-cli/` and merges only `statusLine` into `~/.gemini/antigravity-cli/settings.json` when unset, leaving machine-local keys (`trustedWorkspaces`, `permissions`, model selection) untouched.
+
+```bash
+AGY_STATUSLINE_COMPACT=1           # shorter panel (or pass --compact)
+AGY_STATUSLINE_LOCATION=oslo       # a location saved with `sky locations add`
+AGY_STATUSLINE_WEATHER=0           # no weather, and sky is never called
+AGY_STATUSLINE_DEBUG=1             # save raw input to ~/.cache/agy-statusline/last-input.json
+SYNAPSE_STATUSLINE=0               # skip Synapse context refresh
+```
 
 ## Signed commits
 
@@ -229,6 +253,7 @@ cd ~/dotfiles
 stow -D -t ~/.config .config
 stow -D -t ~/.claude .claude
 stow -D -t ~/.grok .grok
+stow -D -t ~/.gemini/antigravity-cli .agy
 ```
 
 ## Installer URL
