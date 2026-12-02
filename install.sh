@@ -324,6 +324,20 @@ setup_zshenv() {
   fi
 }
 
+# Codex stores trusted paths in this machine-local file. Merge only TUI defaults.
+configure_codex() {
+  local dir="${CODEX_HOME:-$HOME/.codex}"
+  if [[ ! -d "$dir" ]]; then
+    log "Codex not installed ($dir missing), skipping its status line"
+    return 0
+  fi
+  if ! command -v python3 >/dev/null; then
+    log "Skipping Codex status line (requires Python 3 with TOML support)"
+    return 0
+  fi
+  python3 "$DOTFILES_DIR/.codex/merge-tui.py" "$dir/config.toml" "$DRY_RUN"
+}
+
 # Agents leave Go, Cargo, npm and Playwright caches in /tmp, which on Linux
 # sits on the system disk and is only emptied on reboot; a VM filled up from
 # it. macOS clears /tmp itself, so this is Linux only. The cron line is
@@ -544,6 +558,7 @@ main() {
   fi
   link_home_zshrc
   setup_zshenv
+  configure_codex
   setup_tmp_cleanup
   configure_agy
   check_signing_key

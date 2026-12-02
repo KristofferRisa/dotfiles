@@ -60,7 +60,7 @@ jobs:
           fi
           changed="$(git diff --name-only "$BASE"...HEAD)"
           echo "$changed"
-          if grep -qE '^(install\.sh|\.config/zsh/|\.claude/statusline/|\.grok/|\.agy/|tests/|\.github/workflows/ci\.yml)' <<<"$changed"; then
+          if grep -qE '^(install\.sh|\.config/zsh/|\.claude/statusline/|\.grok/|\.agy/|\.codex/|tests/|\.github/workflows/ci\.yml)' <<<"$changed"; then
             echo "macos=true" >> "$GITHUB_OUTPUT"
           else
             echo "macos=false" >> "$GITHUB_OUTPUT"
@@ -70,7 +70,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq zsh tmux
 
       - name: ShellCheck
-        run: shellcheck install.sh bin/tmp-cache-cleanup .claude/statusline/statusline.sh .grok/statusline.sh .agy/statusline.sh tests/statusline/run.sh tests/grok-statusline/run.sh tests/agy-statusline/run.sh
+        run: shellcheck install.sh bin/tmp-cache-cleanup .claude/statusline/statusline.sh .grok/statusline.sh .agy/statusline.sh tests/statusline/run.sh tests/grok-statusline/run.sh tests/agy-statusline/run.sh tests/codex-config/run.sh
 
       - name: shfmt
         run: |
@@ -124,9 +124,11 @@ jobs:
           # A throwaway home, so the runner's own dotfiles never mask a problem.
           TEST_HOME="$RUNNER_TEMP/home"
           echo "TEST_HOME=$TEST_HOME" >> "$GITHUB_ENV"
-          mkdir -p "$TEST_HOME/.claude" "$TEST_HOME/.config/zsh" "$TEST_HOME/.grok" "$TEST_HOME/.gemini/antigravity-cli"
+          mkdir -p "$TEST_HOME/.claude" "$TEST_HOME/.config/zsh" "$TEST_HOME/.grok" "$TEST_HOME/.gemini/antigravity-cli" "$TEST_HOME/.codex"
           echo 'old = true' > "$TEST_HOME/.grok/config.toml"
           echo '{"agentMode":"auto","trustedWorkspaces":["/tmp/p"]}' > "$TEST_HOME/.gemini/antigravity-cli/settings.json"
+          # What Codex writes on first launch: its own [tui] key and a trusted path.
+          printf '[tui]\nscreen_reader_detection_done = true\n\n[projects."/ci"]\ntrust_level = "trusted"\n' > "$TEST_HOME/.codex/config.toml"
           # What Claude Code writes on first launch, and stale .zshrc files.
           echo '{"theme":"dark"}' > "$TEST_HOME/.claude/settings.json"
           echo '# old' > "$TEST_HOME/.config/zsh/.zshrc"
@@ -160,6 +162,11 @@ jobs:
           [[ -L "$H/.grok/statusline.sh" ]]
           [[ -L "$H/.grok/statusline" ]]
           [[ -f "$H/.grok/statusline/render.jq" ]]
+          # Codex's config is merged, never linked: it holds trusted paths.
+          [[ ! -L "$H/.codex/config.toml" ]]
+          grep -q '^status_line = \[' "$H/.codex/config.toml"
+          grep -q 'trust_level = "trusted"' "$H/.codex/config.toml"
+          [[ "$(grep -c '^\[tui\]$' "$H/.codex/config.toml")" == 1 ]]
           [[ -L "$H/.gemini/antigravity-cli/statusline.sh" ]]
           [[ -L "$H/.gemini/antigravity-cli/statusline" ]]
           [[ -f "$H/.gemini/antigravity-cli/statusline/render.jq" ]]
@@ -207,6 +214,9 @@ jobs:
 
       - name: Grok status line tests
         run: tests/grok-statusline/run.sh
+
+      - name: Codex config merge tests
+        run: tests/codex-config/run.sh
 
       - name: Antigravity status line tests
         run: tests/agy-statusline/run.sh
