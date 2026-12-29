@@ -45,7 +45,7 @@ stow -R -t ~/.config .config
 └── zsh/               # .zshrc, .p10k.zsh, completions, mouse fixes
 
 .claude/
-├── settings.json      # Claude Code settings (status line, plugins, no AI attribution)
+├── settings.json      # Claude Code settings (status line, plugins, no AI attribution, no error reports or feedback)
 └── statusline/        # Status line: bash + jq, no npm packages
 
 .grok/
