@@ -14,3 +14,14 @@ vim_mode = false
 type = "command"
 command = "~/.grok/statusline.sh"
 refresh_interval = 30
+
+[marketplace]
+default_skills_installs_purged = true
+official_marketplace_auto_installed = true
+
+  [[marketplace.sources]]
+  name = "xAI Official"
+  git = "https://github.com/xai-org/plugin-marketplace.git"
+
+[privacy]
+privacy_banner_acked = "2026-09-30T19:21:45Z"
