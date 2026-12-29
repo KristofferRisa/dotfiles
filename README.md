@@ -94,7 +94,7 @@ Zsh aliases:
 | `gcm` | `git commit -m` |
 | `gpsh` | `git push` |
 | `gss` | `git status -s` |
-| `cc` | `claude` |
+| `c` | `claude` |
 | `oc` | `opencode` |
 | `dtable` | `docker ps` as a readable table |
 | `dstart` | `docker compose up -d`, then tail the logs |

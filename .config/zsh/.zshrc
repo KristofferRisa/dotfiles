@@ -51,7 +51,7 @@ fi
 #----------------------
 # Claude Aliases
 # ----------------------
-alias cc='claude'
+alias c='claude'
 alias oc='opencode'
 
 # Turn on Claude Code's OpenTelemetry export. Where it goes (exporter,
