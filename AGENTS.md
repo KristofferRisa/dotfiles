@@ -83,7 +83,7 @@ tests/agy-statusline/  # Antigravity status line rows and configure_agy merge te
 - Machine-specific settings go in `.config/zsh/.zshrc.local` (gitignored)
 - Sources `tmux.zsh` (`tmx`), `powerctl.zsh` and `sky.zsh` (generated completions), and `mouse.zsh` (stops stray mouse reports after sleep)
 - Exports `CLAUDE_CODE_ENABLE_TELEMETRY=1`; the OTel exporter and endpoint go in `.zshrc.local`
-- Aliases: `n`, `ll`, `o`, `gaa`, `gcm`, `gpsh`, `gss`, `cc` (claude), `oc` (opencode), `dtable`, `dstart`
+- Aliases: `n`, `ll`, `o`, `gaa`, `gcm`, `gpsh`, `gss`, `c` (claude), `oc` (opencode), `dtable`, `dstart`
 
 **Tmux** (`.config/tmux/tmux.conf`):
 
